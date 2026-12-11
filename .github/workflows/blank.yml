@@ -14,12 +14,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
+
+      - name: Show files
+        run: ls -R | head -60
 
       - name: Build
-        run: mvn -B clean package
+        run: |
+          POM=$(find . -name pom.xml | head -1)
+          if [ -z "$POM" ]; then echo "NO pom.xml FOUND IN THE REPO"; exit 1; fi
+          echo "Building $POM"
+          mvn -B -f "$POM" clean package
 
       - uses: actions/upload-artifact@v4
         with:
           name: Blessings-jar
-          path: target/Blessings-1.0.0.jar
+          path: "**/target/Blessings-1.0.0.jar"
